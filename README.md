@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="TDU2-NX2 - Experimental Switch 2 Port" width="720">
+</p>
+
 # TDU2-NX2
 
 Experimental, unofficial port of **Test Drive Unlimited 2** (Xbox 360) to **Nintendo Switch 2**, made by static
