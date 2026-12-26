@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="TDU2-NX2 - Experimental Switch 2 Port" width="720">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.png">
+    <img src="assets/logo.png" alt="TDU2-NX2 - Experimental Switch 2 Port" width="720">
+  </picture>
 </p>
 
 # TDU2-NX2
