@@ -1266,9 +1266,21 @@ void Sync(Recorder& recorder, const uint8_t* base, uint32_t device, bool in_end_
     while (dirty) {
       const uint32_t chunk = uint32_t(std::countl_zero(dirty));
       dirty &= ~(uint64_t(1) << (63 - chunk));
+#if defined(__aarch64__)
+      // The record in one append: header, first register, 16 byte-swapped registers.
+      uint32_t record[18];
+      record[0] = RecHeader(kRecConst, 0, 17);
+      record[1] = first + 16 * chunk;
+      const uint8_t* host = tdu2::GuestPtr(base, device + offset + 64 * chunk);
+      for (uint32_t i = 0; i < 4; ++i) {
+        vst1q_u8(reinterpret_cast<uint8_t*>(record + 2 + 4 * i), vrev32q_u8(vld1q_u8(host + 16 * i)));
+      }
+      out.insert(out.end(), record, record + 18);
+#else
       out.push_back(RecHeader(kRecConst, 0, 17));
       out.push_back(first + 16 * chunk);
       for (uint32_t i = 0; i < 16; ++i) out.push_back(Load32(base, device + offset + 64 * chunk + 4 * i));
+#endif
     }
   }
   // The smaller ranges by comparison (all of every call's registers compared was ~13% of the

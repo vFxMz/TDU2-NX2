@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "tdu2_version.h"
 #include "tdu2_guest_ptr.h"
 #include <algorithm>
 #include <chrono>
@@ -134,7 +135,7 @@ class Tdu2App : public rex::ReXApp {
   // TDU2_GPU_BACKEND=d3d12|vulkan picks the Xenos backend (the SDK always asks for "any",
   // which means D3D12 on Windows). Only applies when --gpu_plugin is set.
   void OnPreSetup(rex::RuntimeConfig& config) override {
-    rex::ui::SetBuildLabel("TDU2-NX2 Experimental Switch 2 Port");
+    rex::ui::SetBuildLabel("TDU2-NX2 Experimental Switch 2 Port " TDU2_BUILD_VERSION);
     // --tdu2_casino: the game reports a LIVE sign-in with the ORB server's address, and that
     // server answers inside the game (tdu2_orb.cpp); set before the kernel starts, as the game
     // reads the sign-in at boot. The game module's casino options read tdu2_casino themselves

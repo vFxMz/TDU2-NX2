@@ -138,7 +138,7 @@ Result __real_threadCreate(Thread*, ThreadFunc, void*, void*, size_t, int, int);
 
 // Sampling profiler: every 2 ms the busiest threads are stopped for a moment and their program
 // counter is noted. Every 10 s the counts go to profile.txt, to be named with addr2line on the
-// ELF of the same build. TDU2_SAMPLER=0 in env.txt turns it off.
+// ELF of the same build. Off unless env.txt has TDU2_SAMPLER=1.
 unsigned long long g_sampler_writes;
 
 namespace sampler {
@@ -169,7 +169,7 @@ void WriteCounts(FILE* file, const char* kind, u64* values, int n) {
 void Loop(void*) {
   svcSleepThread(5'000'000'000LL);
   const char* setting = std::getenv("TDU2_SAMPLER");
-  if (setting && setting[0] == '0') return;
+  if (!setting || setting[0] == '0') return;
   FILE* file = std::fopen("/switch/TDU2-NX2/profile.txt", "w");
   if (!file) return;
   std::fprintf(file, "anchor %llx\n",
@@ -232,12 +232,14 @@ void Loop(void*) {
 
 }  // namespace sampler
 
-// Stutter log: every frame longer than TDU2_STUTTER_MS (env.txt, default 50; 0 turns it off) gets a
+// Stutter log: every frame longer than TDU2_STUTTER_MS (env.txt; off by default) gets a
 // line in stutter.txt with what happened during it. Lines are written every 5 s by their own thread.
 extern "C" void tdu2_thread_ticks(void (*)(const char*, unsigned, unsigned long long, void*), void*);
 extern "C" ssize_t __real_pread(int, void*, size_t, off_t);
 namespace stutter {
 u64 g_reads, g_read_bytes, g_read_ticks, g_read_max, g_textures, g_texture_ns;
+// Time the renderer spent blocked since the last frame: GPU fences, acquire, present.
+u64 g_wait_ns[3];
 Mutex g_mutex;
 std::string g_text;
 struct Frame {
@@ -251,7 +253,17 @@ void Visit(const char* name, unsigned handle, unsigned long long ticks, void* co
   if (before && ticks > before) frame.used.emplace_back(ticks - before, name);
   before = ticks;
 }
+void WallTime(char (&out)[16]) {
+  timeval wall;
+  gettimeofday(&wall, nullptr);
+  const time_t seconds = wall.tv_sec;
+  tm local;
+  localtime_r(&seconds, &local);
+  std::snprintf(out, sizeof(out), "%02d:%02d:%02d.%03d", local.tm_hour % 100, local.tm_min % 100,
+                local.tm_sec % 100, static_cast<int>(wall.tv_usec / 1000) % 1000);
+}
 void Writer(void*) {
+  std::string note;  // the previous write, told in the next one
   for (;;) {
     svcSleepThread(5'000'000'000LL);
     std::string text;
@@ -259,13 +271,25 @@ void Writer(void*) {
     text.swap(g_text);
     mutexUnlock(&g_mutex);
     if (text.empty()) continue;
+    text.insert(0, note);
+    char at[16];
+    WallTime(at);
+    const u64 start = armGetSystemTick();
     if (std::FILE* file = std::fopen("/switch/TDU2-NX2/stutter.txt", "a")) {
       std::fwrite(text.data(), 1, text.size(), file);
       std::fclose(file);
     }
+    char line[96];
+    std::snprintf(line, sizeof(line), "%s writer %zu bytes %.1f ms\n", at, text.size(),
+                  armTicksToNs(armGetSystemTick() - start) / 1e6);
+    note = line;
   }
 }
 }  // namespace stutter
+
+extern "C" void tdu2_stutter_wait(int kind, unsigned long long ns) {
+  __atomic_fetch_add(&stutter::g_wait_ns[kind], ns, __ATOMIC_RELAXED);
+}
 
 extern "C" ssize_t __wrap_pread(int file, void* buffer, size_t size, off_t offset) {
   const u64 start = armGetSystemTick();
@@ -288,7 +312,7 @@ extern "C" void tdu2_stutter_frame() {
   using namespace stutter;
   static const double threshold = [] {
     const char* value = std::getenv("TDU2_STUTTER_MS");
-    return value ? std::atof(value) : 50.0;
+    return value ? std::atof(value) : 0.0;
   }();
   if (threshold <= 0) return;
   static Frame frame;
@@ -300,8 +324,7 @@ extern "C" void tdu2_stutter_frame() {
   frame.used.clear();
   tdu2_thread_ticks(Visit, &frame);
   const u64 reads = Take(g_reads), bytes = Take(g_read_bytes), ticks = Take(g_read_ticks),
-            longest = Take(g_read_max), textures = Take(g_textures), texture_ns = Take(g_texture_ns),
-            profile = __atomic_exchange_n(&g_sampler_writes, 0ull, __ATOMIC_RELAXED);
+            longest = Take(g_read_max), textures = Take(g_textures), texture_ns = Take(g_texture_ns);
   static bool started;
   if (!started) {
     started = true;
@@ -314,21 +337,25 @@ extern "C" void tdu2_stutter_frame() {
       threadStart(&writer);
     }
   }
-  if (ms < threshold) return;
+  const u64 fence = Take(g_wait_ns[0]), acquire = Take(g_wait_ns[1]), present = Take(g_wait_ns[2]);
+  // Every 150th frame is written too, to compare the slow ones with.
+  const bool sample = number % 150 == 0;
+  if (ms < threshold && !sample) return;
   timeval wall;
   gettimeofday(&wall, nullptr);
   const time_t seconds = wall.tv_sec;
   tm local;
   localtime_r(&seconds, &local);
-  char line[256];
+  char line[320];
   std::snprintf(line, sizeof(line),
                 "%02d:%02d:%02d.%03d frame %llu %.0f ms | read %llu %.2f MB %.1f ms max %.1f | "
-                "textures %llu %.1f ms | profile_write %llu |",
+                "textures %llu %.1f ms | wait fence %.1f acquire %.1f present %.1f ms%s |",
                 local.tm_hour, local.tm_min, local.tm_sec, static_cast<int>(wall.tv_usec / 1000),
                 static_cast<unsigned long long>(number), ms,
                 static_cast<unsigned long long>(reads), bytes / 1048576.0, armTicksToNs(ticks) / 1e6,
                 armTicksToNs(longest) / 1e6, static_cast<unsigned long long>(textures),
-                texture_ns / 1e6, static_cast<unsigned long long>(profile));
+                texture_ns / 1e6, fence / 1e6, acquire / 1e6, present / 1e6,
+                ms < threshold ? " sample" : "");
   std::string text = line;
   std::sort(frame.used.rbegin(), frame.used.rend());
   for (size_t i = 0; i < frame.used.size() && i < 7; ++i) {

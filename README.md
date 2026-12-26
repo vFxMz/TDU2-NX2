@@ -37,8 +37,15 @@ These steps come from one Windows PC and have **not** been tried from a clean ch
 2. Follow `switch/port/BUILDING.md` and `docs/WINDOWS.md` there to generate the code from your own game and build the
    PC version in `switch/port/tdu2-v4/out/build/win-amd64-release` (the console build takes its file list from it).
 3. Install devkitPro (devkitA64 and the Switch 2 libraries, `libounce`) in `C:/devkitPro`.
-4. In `switch/arm`: `python build_arm.py`, `python link_arm.py`, `python package.py <name>`. `package.py` expects your
-   own `icona.jpg` in that folder.
+4. In `switch/arm`: `python build_arm.py`, `python link_arm.py`, `python package.py NN-name`. `NN` is the build number: set
+   the matching version (21 is 0.2.1) in `switch/port/tdu2-v4/src/tdu2_version.h` before building. `package.py`
+   expects your own `icona.jpg` in that folder.
+
+## Options on the console
+
+`args.txt` in `/switch/TDU2-NX2/` takes one `--name=value` per line, for example
+`--pinyon_shift_fh1_render_fps_limit=30`. Diagnostics are off unless `env.txt` asks for them: `TDU2_STUTTER_MS=40`
+records slow frames, `TDU2_SAMPLER=1` samples the busiest threads.
 
 ## License
 
