@@ -16,8 +16,11 @@ areas. There is no release.
 ## No game files
 
 This repository holds source code, patches and build scripts only. **No part of the game is included**, and nothing
-here downloads it. You need your own disc and title updates. A built executable contains code translated from your
-copy: it is for your own console and must not be shared.
+here downloads it.
+
+**No game data is included** with the port either. You need your own copy of Test Drive Unlimited 2 (Xbox 360) and
+title update 2. The executable contains code statically recompiled from the game; the BSD 3-Clause license covers only
+the port's own code, not the game's. Unofficial project, not affiliated with or endorsed by the rights holders.
 
 ## Contents
 
