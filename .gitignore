@@ -1,0 +1,17 @@
+# Game files and everything made from them never go in the repository.
+/switch/shiftglue-sdk/
+/switch/port/tdu2-v4/generated/
+/switch/arm/obj*/
+/switch/arm/mod*/
+/switch/arm/pgo/
+/switch/arm/tmp/
+/switch/builds/
+**/out/
+*.xex
+*.iso
+*.big
+*.nro
+*.elf
+*.o
+*.log
+__pycache__/

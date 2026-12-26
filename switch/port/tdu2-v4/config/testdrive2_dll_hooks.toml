@@ -1,0 +1,208 @@
+# Renderer hooks for the disc DLL with title update 2 (lavoro/apply_tu2.py).
+
+[[midasm_hook]]
+address = 0x883B0428
+name = "tdu2_xdk_clear_begin"
+context = true
+
+[[midasm_hook]]
+address = 0x883B0990
+name = "tdu2_xdk_clear_end"
+context = true
+
+[[midasm_hook]]
+address = 0x883A8820
+name = "tdu2_rec_draw_indexed"
+context = true
+
+[[midasm_hook]]
+address = 0x883A8430
+name = "tdu2_rec_draw"
+context = true
+
+[[midasm_hook]]
+address = 0x883A7988
+name = "tdu2_rec_draw_up"
+context = true
+
+[[midasm_hook]]
+address = 0x883ACBF0
+name = "tdu2_rec_resolve"
+context = true
+
+[[midasm_hook]]
+address = 0x88399608
+name = "tdu2_rec_surfaces"
+context = true
+
+[[midasm_hook]]
+address = 0x883B1050
+name = "tdu2_rec_clear"
+context = true
+
+[[midasm_hook]]
+address = 0x883AF098
+name = "tdu2_rec_begin_tiling"
+context = true
+
+[[midasm_hook]]
+address = 0x883AF400
+name = "tdu2_rec_end_tiling"
+context = true
+
+[[midasm_hook]]
+address = 0x889BE5B4
+name = "tdu2_rec_begin_vertices_return"
+context = true
+
+[[midasm_hook]]
+address = 0x883AAFC0
+name = "tdu2_rec_segment_begin"
+context = true
+
+[[midasm_hook]]
+address = 0x883AB0AC
+name = "tdu2_rec_segment_end"
+context = true
+
+[[midasm_hook]]
+address = 0x883AA1F8
+name = "tdu2_rec_room_begin"
+context = true
+
+[[midasm_hook]]
+address = 0x883AA320
+name = "tdu2_rec_room_end"
+context = true
+
+[[midasm_hook]]
+address = 0x883AE520
+name = "tdu2_rec_present"
+context = true
+
+[[midasm_hook]]
+address = 0x883AA110
+name = "tdu2_rec_alloc_begin"
+context = true
+
+[[midasm_hook]]
+address = 0x883AA1F4
+name = "tdu2_rec_alloc_end"
+context = true
+
+[[midasm_hook]]
+address = 0x883AB3A0
+name = "tdu2_rec_fence_wait"
+context = true
+
+[[midasm_hook]]
+address = 0x883AB458
+name = "tdu2_fence_spin_wait"
+context = true
+
+[[midasm_hook]]
+address = 0x883AEB00
+name = "tdu2_present_wait_fence"
+context = true
+
+# Graphics options (docs/QUALITY.md), addresses found in the TU2 image by option name.
+
+[[midasm_hook]]
+address = 0x88F080C8
+name = "tdu2_quality_z_far_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F09D90
+name = "tdu2_quality_lod_factor_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F04098
+name = "tdu2_quality_car_lod_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08058
+name = "tdu2_quality_ultra_near_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08028
+name = "tdu2_quality_near_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F07FF0
+name = "tdu2_quality_far_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F040B8
+name = "tdu2_quality_mass_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08090
+name = "tdu2_quality_density_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08A88
+name = "tdu2_quality_elt_ultra_near_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08A48
+name = "tdu2_quality_elt_near_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08A08
+name = "tdu2_quality_elt_far_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F08258
+name = "tdu2_quality_visible_radius_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F07890
+name = "tdu2_quality_sectors_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F078D0
+name = "tdu2_quality_max_instance_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F078F8
+name = "tdu2_quality_max_hier_node_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F0A270
+name = "tdu2_quality_shadow_distance_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F0A2A8
+name = "tdu2_quality_shadow_slices_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x88F040F0
+name = "tdu2_quality_shadow_resolution_hook"
+context = true
+
+[[midasm_hook]]
+address = 0x881C8D10
+name = "tdu2_quality_lod_scale_set"
+context = true
+
+[[midasm_hook]]
+address = 0x88F14008
+name = "tdu2_quality_lod_scale_computed"
+context = true

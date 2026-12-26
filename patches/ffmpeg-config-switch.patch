@@ -1,0 +1,26 @@
+diff --git a/config.h b/config.h
+index b6a504a..541ba6b 100644
+--- a/config.h
++++ b/config.h
+@@ -10,6 +10,21 @@
+ #else
+ #include "config_macos_x86_64.h"
+ #endif
++#elif defined(__SWITCH__)
++#include "config_linux_aarch64.h"
++/* Horizon: no mmap, no Linux perf or affinity. */
++#undef HAVE_MMAP
++#define HAVE_MMAP 0
++#undef HAVE_MPROTECT
++#define HAVE_MPROTECT 0
++#undef HAVE_SCHED_GETAFFINITY
++#define HAVE_SCHED_GETAFFINITY 0
++#undef HAVE_SYSCONF
++#define HAVE_SYSCONF 0
++#undef HAVE_LINUX_PERF_EVENT_H
++#define HAVE_LINUX_PERF_EVENT_H 0
++#undef HAVE_GETRUSAGE
++#define HAVE_GETRUSAGE 0
+ #elif defined(__gnu_linux__)
+ #if defined(__aarch64__)
+ #include "config_linux_aarch64.h"
