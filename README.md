@@ -77,7 +77,7 @@ The folder holds `.ovl` files (only the port's own drawings, no game textures). 
 
 ## AI disclosure
 
-AI-assisted development tools have been used in this project for implementation, debugging, refactoring, testing and documentation, both upstream in Emerald 3DS and in this Switch 2 port, which was developed with Claude Code. Changes to the port are tried on a real console by the maintainer, although not every feature has been tested.
+AI-assisted development tools have been used in this project for implementation, debugging, refactoring, testing and documentation, which was developed with Claude Code. Changes to the port are tried on a real console by the maintainer, although not every feature has been tested.
 
 ## License
 
