@@ -18,10 +18,12 @@ Work in progress, latest build **0.2.7**.
 | Area | State | Notes |
 |---|---|---|
 | Boot and gameplay | ✅ Works | Tested on the console |
-| Docked, 30 fps cap | 🟡 Mostly stable | Some drops remain, for example in the map screen |
+| Docked, 30 FPS | ✅ Mostly stable | Some drops remain, for example in the map or loading screens |
+| Docked, 40-60 FPS | 🟡 Being tested  | Unstable |
 | Switch button prompts | ✅ Works | Needs the `tasti` folder, not in this repository yet |
-| Controls screen texts | 🟡 Being tested | New in 0.2.7; action names only with the game in English |
 | Performance overlay (L3 + R3) | ✅ Works | |
+| FSR & VRR Support | ? | |
+| Controls screen texts | 🟡 Being tested | New in 0.2.7; action names only with the game in English |
 | Handheld | ⬜ Not started | |
 | Public release | ⬜ Not yet | |
 
@@ -75,10 +77,7 @@ The folder holds `.ovl` files (only the port's own drawings, no game textures). 
 
 ## AI disclosure
 
-This port was developed with the help of AI. Most of the code changes, build scripts, documentation and original
-graphics (logo and button drawings) were produced with **Claude**, Anthropic's AI model, through Claude Code. The
-author directed the work, made the decisions and tested the builds on the console. The code has not had an
-independent human review: read it with that in mind.
+AI-assisted development tools have been used in this project for implementation, debugging, refactoring, testing and documentation, both upstream in Emerald 3DS and in this Switch 2 port, which was developed with Claude Code. Changes to the port are tried on a real console by the maintainer, although not every feature has been tested.
 
 ## License
 
