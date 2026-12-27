@@ -29,9 +29,33 @@ recompilation. It builds on [xador19's TDU2 port](switch/port/README.md) (iPhone
 - 🅰️ **Switch button prompts and control screens**, built in.
 - 📊 **Performance overlay** on L3 + R3.
 
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/1-title.jpg" alt="Title screen" width="100%"><br>
+  <sub><b>Title screen.</b> Performance overlay opens with L3 + R3.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/2-house.jpg" alt="House interior"></td>
+    <td width="50%"><img src="assets/screenshots/3-garage.jpg" alt="Garage"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/4-map.jpg" alt="Map"></td>
+    <td width="50%"><img src="assets/screenshots/5-controls.jpg" alt="Driving controls"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/6-british-cars.jpg" alt="British Cars dealership"></td>
+    <td width="50%"><img src="assets/screenshots/7-ferrari.jpg" alt="Ferrari dealership"></td>
+  </tr>
+</table>
+
 ## Status
 
 Work in progress, latest **Build 0.3.5** (see [CHANGELOG.md](CHANGELOG.md)).
+
+
 
 | Area | State | Notes |
 |---|---|---|
