@@ -81,16 +81,16 @@ void ApplyDefaults() {
   }
   SetDefault("log_file", (documents / "logs" / "tdu2.log").string());
   SetDefault("log_level", "info");
-  SetDefault("gpu_plugin", "fh1");
+  SetDefault("gpu_plugin", "tdu2");
   SetDefault("native_v2", "true");
   SetDefault("tdu2_record", "true");
   SetDefault("xam_drive_type", "1");
   SetDefault("host_present_fps_limit", "0");
-  SetDefault("pinyon_shift_fh1_source_presentation", "true");
+  SetDefault("tdu2_source_presentation", "true");
   SetDefault("clear_memory_page_state", "false");
-  // The SDK turns FH1's single-pass tiling on for Apple platforms (iOS builds as macOS); with
+  // The SDK turns TDU2's single-pass tiling on for Apple platforms (iOS builds as macOS); with
   // native v2 replaying TDU2's tiling passes per tile, it left the lower tile black.
-  SetDefault("fh1_untile_predicated_tiling", "false");
+  SetDefault("tdu2_untile_predicated_tiling", "false");
   // The render thread spin-waits on the GPU fence (sub_8839CB70, db16cyc): yielding lets the
   // phone's two performance cores run MoltenVK's submission thread it waits on (23.5 -> 29 fps
   // in free roam on an A20 Pro).
@@ -120,8 +120,8 @@ void ApplyDefaults() {
   // A texture resolved from a render target samples the target's image instead of a copy of
   // it, and a target cleared afterwards goes on in another image (docs/IOS_HANDOFF.md, "Copy-free
   // resolves"): 4 full-screen copies a frame instead of 9 on the street. Needs
-  // fh1_resolve_skip_memory, which env.txt's 60 fps settings turn on.
-  SetDefault("fh1_alias_resolves", "true");
+  // tdu2_resolve_skip_memory, which env.txt's 60 fps settings turn on.
+  SetDefault("tdu2_alias_resolves", "true");
   // A screen nearer 4:3 than 16:9 (an iPhone Duo's inner screen is 1.42:1): the picture is
   // enlarged until a twentieth of it is off each side of the screen (inside the game's safe
   // area), which leaves narrower bars above and below. The game draws 16:9 whatever video mode
@@ -149,15 +149,15 @@ void ApplyDefaults() {
       "native_v2_reflection_faces = 2\n"
       "tdu2_quality_object_distance = 1.0\n"
       "tdu2_car_shadow_resolution = 0\n";
-  const std::string defaults = kPhonePreset + "pinyon_shift_fh1_render_fps_limit = 40\n";
+  const std::string defaults = kPhonePreset + "tdu2_fps_limit = 40\n";
   std::string current;
   if (std::ifstream existing{config}) {
     current.assign(std::istreambuf_iterator<char>(existing), std::istreambuf_iterator<char>());
   }
   if (!std::filesystem::exists(config, ec) ||
-      current == "pinyon_shift_fh1_render_fps_limit = 60\n" ||
-      current == "pinyon_shift_fh1_render_fps_limit = 40\nnative_v2_reflection_faces = 1\n" ||
-      current == kPhonePreset + "pinyon_shift_fh1_render_fps_limit = 60\n") {
+      current == "tdu2_fps_limit = 60\n" ||
+      current == "tdu2_fps_limit = 40\nnative_v2_reflection_faces = 1\n" ||
+      current == kPhonePreset + "tdu2_fps_limit = 60\n") {
     std::ofstream(config, std::ios::trunc) << defaults;
   }
 }

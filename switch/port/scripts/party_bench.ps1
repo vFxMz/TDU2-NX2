@@ -9,8 +9,8 @@ param(
     [string[]] $Extra = @()
 )
 $root = Split-Path $PSScriptRoot -Parent
-$args = @("--resolution_scale=$Scale", "--pinyon_shift_fh1_render_fps_limit=120",
-          "--host_present_fps_limit=0", "--pinyon_shift_fh1_source_presentation=true") + $Extra
+$args = @("--resolution_scale=$Scale", "--tdu2_fps_limit=120",
+          "--host_present_fps_limit=0", "--tdu2_source_presentation=true") + $Extra
 # GPU busy %, power and clock every second while the game runs (nvidia-smi).
 $gpuLog = Join-Path $root "runs\$Name.gpu.csv"
 $smi = Start-Process nvidia-smi -ArgumentList @("--query-gpu=timestamp,utilization.gpu,power.draw,clocks.gr",

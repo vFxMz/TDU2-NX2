@@ -9,7 +9,7 @@ param(
     [string[]] $Extra = @(),
     [long] $Affinity = 0,  # CPU core mask (e.g. 1 = first core only); 0 = leave as is
     [string] $Project = "tdu2",   # tdu2 (ReXGlue) or tdu2-sg (ShiftGlue)
-    [string] $Plugin = "",        # GPU plugin; default xenos for tdu2, fh1 for tdu2-sg and tdu2-v4
+    [string] $Plugin = "",        # GPU plugin; default xenos for tdu2, tdu2 for tdu2-sg and tdu2-v4
     [int] $AutoAdvance = -1,      # seconds of A/Start taps (tdu2-sg); -1 = 78 for tdu2-sg, 0 = off
     [string] $Save = "",          # a user data folder copied in as the run's (e.g. runs\play\user)
     [string] $Monitor = "left",   # where the window goes: left, right or main (main: the old behavior)
@@ -17,7 +17,7 @@ param(
     [int] $BurstFrames = 0        # (960x540, burst_NNN.png; for flicker checks)
 )
 if ($AutoAdvance -lt 0) { $AutoAdvance = if ($Project -eq "tdu2-sg") { 78 } else { 0 } }
-if (-not $Plugin) { $Plugin = if ($Project -in @("tdu2-sg", "tdu2-v4")) { "fh1" } else { "xenos" } }
+if (-not $Plugin) { $Plugin = if ($Project -in @("tdu2-sg", "tdu2-v4")) { "tdu2" } else { "xenos" } }
 
 Add-Type -AssemblyName System.Drawing
 Add-Type @"

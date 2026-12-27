@@ -14,14 +14,14 @@ $config = Join-Path (Split-Path $exe) "tdu2.toml"
 $text = if (Test-Path $config) { Get-Content $config -Raw } else { "" }
 $seed = ""
 if ($text -notmatch '(?m)^\s*resolution_scale\s*=') { $seed += "resolution_scale = 3`n" }
-if ($text -notmatch '(?m)^\s*pinyon_shift_fh1_render_fps_limit\s*=') {
-  $seed += "pinyon_shift_fh1_render_fps_limit = 120`n"
+if ($text -notmatch '(?m)^\s*tdu2_fps_limit\s*=') {
+  $seed += "tdu2_fps_limit = 120`n"
 }
 if ($seed) { [IO.File]::WriteAllText($config, $seed + $text) }
 $args = @("--game_data_root=`"$root\game`"", "--user_data_root=`"$user`"", "--log_file=`"$log`"",
-          "--log_level=info", "--gpu_plugin=fh1",
+          "--log_level=info", "--gpu_plugin=tdu2",
           "--tdu2_dlc_root=`"$root\dlc_installed`"", "--xam_drive_type=1",
-          "--host_present_fps_limit=0", "--pinyon_shift_fh1_source_presentation=true",
+          "--host_present_fps_limit=0", "--tdu2_source_presentation=true",
           "--clear_memory_page_state=false")
 if (-not $NoV2) { $args += @("--tdu2_record", "--native_v2") }
 $args += $Extra

@@ -3,8 +3,8 @@ param([string]$Name, [string[]]$More = @(), [int]$BurstFrames = 500)
 $root = Split-Path -Parent $PSScriptRoot
 if (Get-Process tdu2 -ErrorAction SilentlyContinue) { "tdu2 already running"; return }
 $extra = @("--tdu2_dlc_root=`"$root\dlc_installed`"", "--xam_drive_type=1", "--resolution_scale=3",
-  "--pinyon_shift_fh1_render_fps_limit=120", "--host_present_fps_limit=0",
-  "--pinyon_shift_fh1_source_presentation=true", "--clear_memory_page_state=false", "--tdu2_record",
+  "--tdu2_fps_limit=120", "--host_present_fps_limit=0",
+  "--tdu2_source_presentation=true", "--clear_memory_page_state=false", "--tdu2_record",
   "--native_v2") + $More
 # GPU busy % and power every second while the game runs (nvidia-smi).
 $gpuLog = "$root\runs\$Name.gpu.csv"

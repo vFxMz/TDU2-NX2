@@ -13,8 +13,25 @@ recompilation. It builds on [xador19's TDU2 port](switch/port/README.md) (iPhone
 
 ## Status
 
-Work in progress. The game runs on the console; the target is a stable 30 fps and it is not reached yet in heavy
-areas. There is no release.
+Work in progress, latest build **0.2.7**.
+
+| Area | State | Notes |
+|---|---|---|
+| Boot and gameplay | ✅ Works | Tested on the console |
+| Docked, 30 fps cap | 🟡 Mostly stable | Some drops remain, for example in the map screen |
+| Switch button prompts | ✅ Works | Needs the `tasti` folder, not in this repository yet |
+| Controls screen texts | 🟡 Being tested | New in 0.2.7; action names only with the game in English |
+| Performance overlay (L3 + R3) | ✅ Works | |
+| Handheld | ⬜ Not started | |
+| Public release | ⬜ Not yet | |
+
+## What the port does
+
+- Static recompilation of the game with the port's own Vulkan native renderer, built with PGO and LTO.
+- Switch button prompts: the port's own drawings are laid over the player's textures at run time.
+- On the controls screen: Switch names for the bumpers and triggers, and action names moved to the right buttons
+  (the action names only with the game in English).
+- Performance overlay (L3 + R3): frame rate, slow frames, CPU and GPU time.
 
 ## No game files
 
@@ -42,14 +59,26 @@ These steps come from one Windows PC and have **not** been tried from a clean ch
    PC version in `switch/port/tdu2-v4/out/build/win-amd64-release` (the console build takes its file list from it).
 3. Install devkitPro (devkitA64 and the Switch 2 libraries, `libounce`) in `C:/devkitPro`.
 4. In `switch/arm`: `python build_arm.py`, `python link_arm.py`, `python package.py NN-name`. `NN` is the build number: set
-   the matching version (21 is 0.2.1) in `switch/port/tdu2-v4/src/tdu2_version.h` before building. `package.py`
+   the matching version (27 is 0.2.7) in `switch/port/tdu2-v4/src/tdu2_version.h` before building. `package.py`
    expects your own `icona.jpg` in that folder.
 
 ## Options on the console
 
 `args.txt` in `/switch/TDU2-NX2/` takes one `--name=value` per line, for example
-`--pinyon_shift_fh1_render_fps_limit=30`. Diagnostics are off unless `env.txt` asks for them: `TDU2_STUTTER_MS=40`
+`--tdu2_fps_limit=30`, or `--tdu2_quality_distance=0.8` (draw distance at 80%). Diagnostics are off unless `env.txt` asks for them: `TDU2_STUTTER_MS=40`
 records slow frames, `TDU2_SAMPLER=1` samples the busiest threads.
+
+### Button prompts
+
+`--texture_replacement_dirs=/switch/TDU2-NX2/tasti` turns on the Switch button drawings and the controls screen texts.
+The folder holds `.ovl` files (only the port's own drawings, no game textures). They are not in this repository yet.
+
+## AI disclosure
+
+This port was developed with the help of AI. Most of the code changes, build scripts, documentation and original
+graphics (logo and button drawings) were produced with **Claude**, Anthropic's AI model, through Claude Code. The
+author directed the work, made the decisions and tested the builds on the console. The code has not had an
+independent human review: read it with that in mind.
 
 ## License
 

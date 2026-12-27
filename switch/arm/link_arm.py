@@ -3,9 +3,9 @@ objects, link, and report what is missing."""
 import collections, glob, os, re, subprocess
 
 D = 'C:/devkitPro/devkitA64/bin/aarch64-none-elf-'
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.chdir('C:/TDU2-NX/switch/arm')
 os.environ['DEVKITPRO'] = 'C:/devkitPro'
-os.environ['TMP'] = os.environ['TEMP'] = os.path.abspath('tmp')
+os.environ['TMP'] = os.environ['TEMP'] = 'C:/TDU2-NX/switch/arm/tmp'
 
 
 def rsp(name, items):

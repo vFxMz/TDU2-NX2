@@ -2,8 +2,8 @@
 import os, shutil, subprocess, sys
 
 T = 'C:/devkitPro/tools/bin/'
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
-out = '../builds/' + sys.argv[1]
+os.chdir('C:/TDU2-NX/switch/arm')
+out = 'C:/TDU2-NX/builds/' + sys.argv[1]
 # Build 21 is version 0.2.1; the overlay takes it from tdu2_version.h.
 number = int(sys.argv[1].split('-')[0])
 version = f'0.{number // 10}.{number % 10}'

@@ -5,10 +5,10 @@
 # by frame rate: an M1 holds 60 either way.
 cd "$(dirname "$0")/.."
 NAME="$1"; shift
-B=(--fh1_untile_predicated_tiling=false --ppc_db16cyc_hint=2 --shared_memory_invalidation_window_kb=16
+B=(--tdu2_untile_predicated_tiling=false --ppc_db16cyc_hint=2 --shared_memory_invalidation_window_kb=16
    --shared_memory_keep_cpu_pages=true --shared_memory_kept_rewatch_frames=120 --native_v2_single_pass=true
-   --fh1_msaa_single_sample=true --native_v2_reflection_faces=1 --present_effect=bilinear
-   --pinyon_shift_fh1_render_fps_limit=60 --tdu2_test_hour=14 --tdu2_auto_advance_a_until=45
+   --tdu2_msaa_single_sample=true --native_v2_reflection_faces=1 --present_effect=bilinear
+   --tdu2_fps_limit=60 --tdu2_test_hour=14 --tdu2_auto_advance_a_until=45
    --tdu2_quality_object_distance=1.0 --tdu2_car_shadow_resolution=0 --anisotropic_override=3)
 # DRIVE=1: hold the throttle from 50 s (where the car ends up differs run to run).
 [[ -n "${DRIVE:-}" ]] && B+=(--tdu2_auto_drive_from=50)

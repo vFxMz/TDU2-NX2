@@ -240,6 +240,9 @@ namespace stutter {
 u64 g_reads, g_read_bytes, g_read_ticks, g_read_max, g_textures, g_texture_ns;
 // Time the renderer spent blocked since the last frame: GPU fences, acquire, present.
 u64 g_wait_ns[3];
+// The longest fence wait of the frame: who asked (source line), how many submissions it waited
+// for and how many were in flight. And the longest GPU time of the frames finished meanwhile.
+u64 g_fence_longest, g_fence_site, g_fence_awaited, g_fence_in_flight, g_gpu_ns;
 Mutex g_mutex;
 std::string g_text;
 struct Frame {
@@ -291,6 +294,22 @@ extern "C" void tdu2_stutter_wait(int kind, unsigned long long ns) {
   __atomic_fetch_add(&stutter::g_wait_ns[kind], ns, __ATOMIC_RELAXED);
 }
 
+// Both come from the GPU thread only.
+extern "C" void tdu2_stutter_fence(int site, unsigned long long ns, unsigned awaited,
+                                   unsigned in_flight) {
+  using namespace stutter;
+  tdu2_stutter_wait(0, ns);
+  if (ns > g_fence_longest) {
+    g_fence_longest = ns;
+    g_fence_site = site;
+    g_fence_awaited = awaited;
+    g_fence_in_flight = in_flight;
+  }
+}
+extern "C" void tdu2_stutter_gpu(unsigned long long ns) {
+  if (ns > stutter::g_gpu_ns) stutter::g_gpu_ns = ns;
+}
+
 extern "C" ssize_t __wrap_pread(int file, void* buffer, size_t size, off_t offset) {
   const u64 start = armGetSystemTick();
   const ssize_t got = __real_pread(file, buffer, size, offset);
@@ -338,6 +357,9 @@ extern "C" void tdu2_stutter_frame() {
     }
   }
   const u64 fence = Take(g_wait_ns[0]), acquire = Take(g_wait_ns[1]), present = Take(g_wait_ns[2]);
+  const u64 longest_wait = Take(g_fence_longest), site = Take(g_fence_site),
+            awaited = Take(g_fence_awaited), in_flight = Take(g_fence_in_flight),
+            gpu = Take(g_gpu_ns);
   // Every 150th frame is written too, to compare the slow ones with.
   const bool sample = number % 150 == 0;
   if (ms < threshold && !sample) return;
@@ -346,7 +368,7 @@ extern "C" void tdu2_stutter_frame() {
   const time_t seconds = wall.tv_sec;
   tm local;
   localtime_r(&seconds, &local);
-  char line[320];
+  char line[448];
   std::snprintf(line, sizeof(line),
                 "%02d:%02d:%02d.%03d frame %llu %.0f ms | read %llu %.2f MB %.1f ms max %.1f | "
                 "textures %llu %.1f ms | wait fence %.1f acquire %.1f present %.1f ms%s |",
@@ -357,6 +379,11 @@ extern "C" void tdu2_stutter_frame() {
                 texture_ns / 1e6, fence / 1e6, acquire / 1e6, present / 1e6,
                 ms < threshold ? " sample" : "");
   std::string text = line;
+  std::snprintf(line, sizeof(line), " gpu %.1f ms fence-site %llu %.1f ms %llu of %llu |",
+                gpu / 1e6, static_cast<unsigned long long>(site), longest_wait / 1e6,
+                static_cast<unsigned long long>(awaited),
+                static_cast<unsigned long long>(in_flight));
+  text += line;
   std::sort(frame.used.rbegin(), frame.used.rend());
   for (size_t i = 0; i < frame.used.size() && i < 7; ++i) {
     std::snprintf(line, sizeof(line), " %s=%.0f", frame.used[i].second.c_str(),

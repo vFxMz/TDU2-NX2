@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the iOS app and installs it on your own iPhone or iPad (ios/README.md), the way
-# Pinyon Shift's iOS port does. Run from anywhere; paths are relative to this kit.
+# TDU2-NX2's iOS port does. Run from anywhere; paths are relative to this kit.
 #
 #   tdu2-v4/ios/build.sh --team TEAMID [--bundle-id ID] [--install] [--copy-game] [--copy-save DIR]
 #

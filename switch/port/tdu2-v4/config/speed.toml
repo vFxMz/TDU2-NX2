@@ -1,4 +1,4 @@
-# Speed: keep guest registers in host registers (the recipe of the FH1 port).
+# Speed: keep guest registers in host registers (the recipe of the TDU2 port).
 # TDU2 never switches guest stacks (no KeSetCurrentStackPointers import), so no function needs an
 # entry at a return address.
 interior_resume = false

@@ -5,7 +5,7 @@ python build_arm.py [target ...]   objects in obj/, one .log each, failures in f
 import collections, glob, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace(os.sep, '/')
+R = 'C:/TDU2-NX/switch'
 SDK = R + '/shiftglue-sdk'
 B = R + '/port/tdu2-v4/out/build/win-amd64-release'
 D = 'C:/devkitPro/devkitA64/bin/aarch64-none-elf-'
@@ -18,7 +18,7 @@ ARCH = ('-O2 -fPIE -mcpu=cortex-a78c+crypto -mtp=soft -ffp-contract=off -fno-str
         '-D__SWITCH__ -D__SWITCH2__ -DREX_ARENA_MEMORY=1 -DREX_ARENA_BARRIER=1 -DNDEBUG').split()
 GENERATED = ['tdu2_TestDrive2_DLL', 'tdu2_recomp']
 TARGETS = GENERATED + [
-    'tdu2', 'rexcore', 'rexfilesystem', 'rexruntime', 'rexaudio', 'rexinput', 'rexgpu-fh1', 'rexui',
+    'tdu2', 'rexcore', 'rexfilesystem', 'rexruntime', 'rexaudio', 'rexinput', 'rexgpu-tdu2', 'rexui',
     'tiny-aes', 'aes128', 'mspack', 'o1heap', 'imgui', 'libavutil', 'libavcodec', 'xxhash', 'disasm',
     'fmt', 'SPIRV-Tools-static', 'SPIRV-Tools-opt', 'GenericCodeGen', 'MachineIndependent', 'glslang',
     'OSDependent', 'OGLCompiler', 'SPIRV']

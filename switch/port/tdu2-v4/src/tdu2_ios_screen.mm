@@ -1,4 +1,4 @@
-// Keeps the game in landscape on iOS (from Pinyon Shift's iOS port, src/platform/ios_screen.mm).
+// Keeps the game in landscape on iOS (from TDU2-NX2's iOS port, src/platform/ios_screen.mm).
 //
 // The Info.plist allows only landscape, but iOS 26 and later can still turn an app (iPhone
 // Duo's inner display, iPad): Control Center opened during a rotation left the game in a

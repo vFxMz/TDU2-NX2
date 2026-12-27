@@ -11,8 +11,8 @@ cp -R "${TDU2_SAVE:-$ROOT/saves/play/user}" "$RUN/user"
 EXE="${TDU2_EXE:-$ROOT/tdu2-v4/out/build/mac-arm64-release/tdu2}"
 TDU2_GPU_BACKEND=vulkan "$EXE" --game_data_root="$ROOT/game" --user_data_root="$RUN/user" \
   --tdu2_dlc_root="$ROOT/dlc_installed" --log_file="$RUN/tdu2.log" --log_level=info \
-  --gpu_plugin=fh1 --native_v2 --tdu2_record --xam_drive_type=1 --host_present_fps_limit=0 \
-  --pinyon_shift_fh1_source_presentation=true --clear_memory_page_state=false \
+  --gpu_plugin=tdu2 --native_v2 --tdu2_record --xam_drive_type=1 --host_present_fps_limit=0 \
+  --tdu2_source_presentation=true --clear_memory_page_state=false \
   --tdu2_auto_advance=24 "$@" > "$RUN/stdout.txt" 2>&1 &
 PID=$!
 sleep "$SECS"; kill $PID 2>/dev/null; sleep 2; kill -9 $PID 2>/dev/null

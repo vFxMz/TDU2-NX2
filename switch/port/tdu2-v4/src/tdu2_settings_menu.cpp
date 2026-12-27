@@ -132,7 +132,7 @@ void SettingsMenu::BuildPages() {
       {"PHONE",
        {{"resolution_scale", "1"}, {"present_effect", "fsr"}, {"anisotropic_override", "3"},
         {"native_v2_reflection_faces", "2"}, {"tdu2_quality_object_distance", "1"},
-        {"tdu2_car_shadow_resolution", "0"}, {"pinyon_shift_fh1_render_fps_limit", "60"}}},
+        {"tdu2_car_shadow_resolution", "0"}, {"tdu2_fps_limit", "60"}}},
   };
 
   Page display{"DISPLAY"};
@@ -141,7 +141,7 @@ void SettingsMenu::BuildPages() {
                           "Borderless fullscreen on the game's monitor, or a window.", false,
                           "true"});
   display.rows.push_back(
-      {Kind::kSetting, "FRAME RATE LIMIT", "pinyon_shift_fh1_render_fps_limit",
+      {Kind::kSetting, "FRAME RATE LIMIT", "tdu2_fps_limit",
        {{"40", "40"}, {"60", "60"}, {"120", "120"}, {"144", "144"}, {"165", "165"}, {"240", "240"}},
        "The rate the game runs and renders at. Above 120 is experimental: the game's speed "
        "there has not been checked on every activity yet.",

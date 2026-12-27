@@ -8,7 +8,7 @@
 //   the smaller ranges by comparison), shaders by microcode address, then the call itself.
 //   --tdu2_record_check compares the mirror with the shadow at every draw.
 // - With --tdu2_record_dump_frame=N it logs frames N to N+2 (guest swaps) one entry per call, to
-//   be compared with the GPU decoder's dump of the same frames (--fh1_draw_dump_frame).
+//   be compared with the GPU decoder's dump of the same frames (--tdu2_draw_dump_frame).
 
 #include "tdu2_guest_ptr.h"
 #include <algorithm>

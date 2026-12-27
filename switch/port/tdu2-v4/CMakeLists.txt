@@ -58,8 +58,8 @@ else()
 endif()
 
 # ShiftGlue's GPU plugin (Vulkan native executor + Xenos fallback), loaded at runtime with
-# --gpu_plugin=fh1. Its D3D12 path only loads prebuilt shader packs, so run on Vulkan.
-rexglue_setup_target(tdu2 GPU_PLUGINS fh1)
+# --gpu_plugin=tdu2. Its D3D12 path only loads prebuilt shader packs, so run on Vulkan.
+rexglue_setup_target(tdu2 GPU_PLUGINS tdu2)
 
 # rex/ui headers include imgui.h. The installed SDK ships it in its include dir;
 # a source-tree SDK (REXSDK_DIR) doesn't propagate it through rex::runtime.
@@ -70,9 +70,9 @@ endif()
 # Symbols (PDBs) for the SDK's GPU plugin and runtime, same optimization, so the
 # sampling profiler (tools/sampler) can name their functions.
 # (CodeView PDBs are Windows only.)
-option(TDU2_SDK_DEBUG_INFO "Build PDBs for rexgpu-fh1 and rexruntime" ${WIN32})
+option(TDU2_SDK_DEBUG_INFO "Build PDBs for rexgpu-tdu2 and rexruntime" ${WIN32})
 if(REXSDK_DIR AND TDU2_SDK_DEBUG_INFO)
-    foreach(sdk_target rexgpu-fh1 rexruntime)
+    foreach(sdk_target rexgpu-tdu2 rexruntime)
         if(TARGET ${sdk_target})
             target_compile_options(${sdk_target} PRIVATE -g -gcodeview)
             target_link_options(${sdk_target} PRIVATE -g)

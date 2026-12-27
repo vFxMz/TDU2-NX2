@@ -6,6 +6,11 @@
 
 #include "tdu2_version.h"
 #include "tdu2_guest_ptr.h"
+#if defined(__SWITCH__)
+#include "tdu2_labels.h"
+#include <rex/system/xmemory.h>
+REXCVAR_DECLARE(std::string, texture_replacement_dirs);
+#endif
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -180,6 +185,12 @@ class Tdu2App : public rex::ReXApp {
         [](const char* text) { REXLOG_INFO("iOS {}", text); });
 #endif
     InstallDlc();
+#if defined(__SWITCH__)
+    // The Switch button names go with the button drawings: both or neither.
+    if (!REXCVAR_GET(texture_replacement_dirs).empty() && runtime() && runtime()->memory()) {
+      tdu2_labels::Start(runtime()->memory()->TranslatePhysical<uint8_t*>(0));
+    }
+#endif
     struct FrameRateWindow {
       std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
       uint64_t start_swaps = rex::kernel::xboxkrnl::GetGuestSwapCount();

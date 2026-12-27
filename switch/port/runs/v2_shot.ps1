@@ -2,8 +2,8 @@
 # then the horizon brightness and a compare sheet against p13_ref (runs\X\compare.png).
 param([Parameter(Mandatory)] [string] $Name, [string[]] $Extra = @(), [int] $Scale = 3)
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$x = @("--resolution_scale=$Scale", "--pinyon_shift_fh1_render_fps_limit=120", "--host_present_fps_limit=0",
-       "--pinyon_shift_fh1_source_presentation=false", "--tdu2_record=true", "--native_v2=true") + $Extra
+$x = @("--resolution_scale=$Scale", "--tdu2_fps_limit=120", "--host_present_fps_limit=0",
+       "--tdu2_source_presentation=false", "--tdu2_record=true", "--native_v2=true") + $Extra
 & .\scripts\boot_capture.ps1 -Name $Name -Project tdu2-sg -Backend vulkan -Save runs\play\user -AutoAdvance 24 -Shots @(55) -Extra $x | Out-Null
 Start-Sleep 2
 Get-Content runs\$Name\tdu2*.log | Select-String "guest fps" | Select-Object -Last 2 | ForEach-Object { $_.Line.Substring([Math]::Max(0, $_.Line.Length - 22)) }
