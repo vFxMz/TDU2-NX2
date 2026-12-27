@@ -11,34 +11,50 @@ Experimental, unofficial port of **Test Drive Unlimited 2** (Xbox 360) to **Nint
 recompilation. It builds on [xador19's TDU2 port](switch/port/README.md) (iPhone and PC) and on the
 [ShiftGlue SDK](https://github.com/arcanite24/shiftglue-sdk), a fork of ReXGlue.
 
+> [!WARNING]
+> This port is **experimental**. Reaching the current performance already took a lot of optimisation work, and we do
+> not know yet how much further it can go, Expect bugs, frame drops and possible crashes.
+
+> [!NOTE]
+> In our tests, the game has not shown any major problem, and we have not had soft or hard crashes in our own runs.
+> Most of the stuttering has been solved. It may still happen during loading screens, cutscene scene changes, and when
+> opening or closing the map, but it should not currently affect gameplay.
+> It may also happen during the first gameplay sessions, because of shader compilation.
+
+## Key features
+
+- 🎮 **Made for Switch 2**: static recompilation with a native Vulkan renderer, not an emulator.
+- 🖥️ **Docked and handheld profiles**, picked automatically at start: 1080p with FSR 1 docked, 720p handheld.
+- ⚡ **30 FPS target**, mostly stable, after heavy GPU and CPU optimisation (PGO + LTO).
+- 🅰️ **Switch button prompts and control screens**, built in.
+- 📊 **Performance overlay** on L3 + R3.
+
 ## Status
 
-Work in progress, latest **Build 0.3.3** (see [CHANGELOG.md](CHANGELOG.md)).
+Work in progress, latest **Build 0.3.5** (see [CHANGELOG.md](CHANGELOG.md)).
 
 | Area | State | Notes |
 |---|---|---|
 | Boot and gameplay | ✅ Works | Tested on the console |
 | Docked, 30 FPS | ✅ Mostly stable | 1080p output; drops at crowded race starts and in loading screens |
 | Handheld, 30 FPS | ✅ Mostly stable | 720p |
-| Docked, 40-60 FPS | 🟡 Being tested  | Unstable |
+| Docked, Unlocked 40-60 FPS | 🟡 Investigating  | Unstable |
 | Automatic docked / handheld profile | ✅ Works | Chosen when the game starts |
-| Switch button prompts | ✅ Works | Needs the `tasti` folder, not in this repository yet |
+| Switch button prompts | ✅ Works | Built into the `.nro`, nothing to copy |
 | Performance overlay (L3 + R3) | ✅ Works | |
 | FSR & VRR Support | 🟡 Partly | FSR 1 works when docked; VRR not tested |
-| Controls screen texts | ✅ Works | Action names only with the game in English |
+| Controls screen texts | ✅ Works | Action names only with the game in English (at the moment) |
 | System keyboard for in-game names | 🟡 Untested | |
-| Online features | ⬜ Not available | |
+| Online features | ⬜ Not available | Online emulation is a work in progress |
 | Public release | ⬜ Not yet | |
 
 ## What the port does
 
-- Static recompilation of the game with the port's own Vulkan native renderer, built with PGO and LTO.
-- Two built-in settings profiles, docked (1080p with FSR 1) and handheld (720p), with a short notification at start of the game.
 - Fewer image copies on the GPU (resolves written straight into textures, the tiled scene drawn in one pass).
-- Switch button prompts: the port's own drawings are laid over the player's textures at run time.
+- A short notification at the start of the game says which profile was loaded.
 - On the controls screen: Switch names for the bumpers and triggers, and action names moved to the right buttons
-  (the action names only with the game in English [at the moment]).
-- Performance overlay (L3 + R3): frame rate, slow frames, CPU and GPU time.
+  (the action names only with the game in English at the moment).
+- The performance overlay shows frame rate, slow frames, CPU and GPU time.
 
 ## No game files
 
@@ -57,24 +73,40 @@ the port's own code, not the game's. Unofficial project, not affiliated with or 
 | `switch/arm/` | Cross build, link and packaging scripts, crash handler and sampler |
 | `switch/compat/` | Headers missing from the console toolchain |
 
-## Building (outline)
+## Installing (recommended)
 
-WEB BUILDER (Recommended)
+1. Make the game folder with the [web builder](https://vfxmz.github.io/TDU2-NX2-Web-Builder/) from your own disc and
+   title update 2.
+2. Download `TDU2-NX2.nro` from [Releases](https://github.com/vFxMz/TDU2-NX2/releases) and put it in
+   `switch/TDU2-NX2/` on the SD card.
+3. Start the homebrew menu by holding R while opening a game, then start TDU2-NX2.
 
-W.I.P
+## Folder on the SD card
 
-OR
+```text
+switch/
+└─ TDU2-NX2/
+   ├─ TDU2-NX2.nro      the program (from Releases)
+   ├─ game/             made by the web builder
+   │  ├─ Default.xex, Default.xexp
+   │  ├─ TestDrive2_DLL.xex, TestDrive2_DLL.xexp
+   │  ├─ bigfile0.big … bigfile2.map
+   │  └─ …              the rest of the disc
+   └─ user/             saves, made by the game
+```
 
-These steps come from one Windows PC and have **not** been tried from a clean checkout.
+## Building from source (outline)
+
+These steps come from one Windows PC and have **not** been tried from a clean checkout. The scripts in `switch/arm`
+expect the repository folders under `C:/TDU2-NX`.
 
 1. Clone ShiftGlue with its submodules into `switch/shiftglue-sdk`, check out the commit above, apply both patches.
 2. Follow `switch/port/BUILDING.md` and `docs/WINDOWS.md` there to generate the code from your own game and build the
    PC version in `switch/port/tdu2-v4/out/build/win-amd64-release` (the console build takes its file list from it).
 3. Install devkitPro (devkitA64 and the Switch 2 libraries, `libounce`) in `C:/devkitPro`.
-4. In `switch/arm`: `python build_arm.py`, `python link_arm.py`, `python package.py NN-name`. `NN` is the build number: set
-   the matching version (`NN` 33 is Build 0.3.3) in `switch/port/tdu2-v4/src/tdu2_version.h` before building. `package.py`
-   expects your own `icona.jpg` in that folder.
-
+4. In `switch/arm`: `python build_arm.py`, `python link_arm.py`, `python package.py NN-name`. `NN` is the build number:
+   set the matching version (`NN` 35 is Build 0.3.5) in `switch/port/tdu2-v4/src/tdu2_version.h` before building.
+   `package.py` expects your own `icona.jpg` in that folder.
 
 
 ## Options on the console
@@ -100,12 +132,14 @@ samples the busiest threads. In an `args` file, `--tdu2_native_gpu_profile=true`
 
 ### Button prompts
 
-The Switch button drawings and the controls screen texts are on by default and read from `/switch/TDU2-NX2/tasti`.
-The folder holds `.ovl` files (only the port's own drawings, no game textures). They are not in this repository yet.
+The Switch button drawings are built into the `.nro`: there is nothing to copy and no setting to add.
+
+To try your own drawing without rebuilding, put a `.ovl` file in `/switch/TDU2-NX2/prompts` and restart the game.
+A file there replaces the built-in one with the same name.
 
 ## AI disclosure
 
-AI-assisted development tools have been used in this project for implementation, debugging, refactoring, testing and documentation, which was developed with Claude Code. Changes to the port are tried on a real console by the maintainer, although not every feature has been tested.
+AI-assisted development tools have been used in this project for implementation, debugging, refactoring, testing and documentation; the port was developed with Claude Code. Changes to the port are tried on a real console by the maintainer, although not every feature has been tested.
 
 ## License
 
