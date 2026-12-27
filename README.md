@@ -101,6 +101,9 @@ the port's own code, not the game's. Unofficial project, not affiliated with or 
 
 1. Make the game folder with the [web builder](https://vfxmz.github.io/TDU2-NX2-Web-Builder/) from your own disc and
    title update 2.
+
+   Builder Source Repo: https://github.com/vFxMz/TDU2-NX2-Web-Builder
+   
 2. Download `TDU2-NX2.nro` from [Releases](https://github.com/vFxMz/TDU2-NX2/releases) and put it in
    `switch/TDU2-NX2/` on the SD card.
 3. Start the homebrew menu by holding R while opening a game, then start TDU2-NX2.
