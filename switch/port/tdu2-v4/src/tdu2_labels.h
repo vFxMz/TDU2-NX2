@@ -90,7 +90,13 @@ inline size_t RenameActions(uint8_t* memory, size_t size, size_t from, size_t to
   };
   each('m', [&](size_t i) {
     for (const Entry& e : kEntries) {
-      if (is(i, e.key) && i + kEntryText + kEntryRoom <= size && is(i + kEntryText, e.was)) {
+      if (!is(i, e.key) || i + kEntryText + kEntryRoom > size) continue;
+      // Build 27 showed "Hand br": the game can end the text at its old length after it was
+      // changed. A text cut there is ours too and is written again.
+      const size_t old = std::strlen(e.was);
+      const bool cut = std::strlen(e.now) > old && !memory[i + kEntryText + old] &&
+                       !std::memcmp(memory + i + kEntryText, e.now, old);
+      if (is(i + kEntryText, e.was) || cut) {
         put(i + kEntryText, e.now, kEntryRoom);
       }
     }

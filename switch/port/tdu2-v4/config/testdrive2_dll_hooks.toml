@@ -206,3 +206,35 @@ context = true
 address = 0x88F14008
 name = "tdu2_quality_lod_scale_computed"
 context = true
+
+# Object draw distance (tdu2_quality_object_distance), found in the TU2 image: the four level of
+# detail selectors (entry) and the objects' own reach (after "lfs f31,4(r26)" in sub_88AC0930).
+
+[[midasm_hook]]
+address = 0x88AC6418
+name = "tdu2_selector_0"
+context = true
+return_on_true = true
+
+[[midasm_hook]]
+address = 0x88AC65B8
+name = "tdu2_selector_1"
+context = true
+return_on_true = true
+
+[[midasm_hook]]
+address = 0x88AC6B38
+name = "tdu2_selector_2"
+context = true
+return_on_true = true
+
+[[midasm_hook]]
+address = 0x88AC6CC8
+name = "tdu2_selector_3"
+context = true
+return_on_true = true
+
+[[midasm_hook]]
+address = 0x88AC09E4
+name = "tdu2_quality_object_reach"
+context = true

@@ -60,6 +60,9 @@ REXCVAR_DEFINE_INT32(tdu2_quality_selector_test, 0, "TDU2",
 REXCVAR_DEFINE_DOUBLE(tdu2_quality_object_distance, 1.0, "TDU2",
                       "Draw distance of the map's objects (poles, lights, buildings, trees): a "
                       "multiple of the game's, applied to the selectors' factor (live)");
+REXCVAR_DEFINE_DOUBLE(tdu2_quality_object_list_distance, 1.0, "TDU2",
+                      "How far the map's objects enter each block's draw list, a multiple of the "
+                      "game's (live). Below 1 objects drop out near the camera too");
 REXCVAR_DEFINE_BOOL(tdu2_stream_log, false, "TDU2",
                     "Diagnostics: log the world's sector and block loading and the camera "
                     "position, to line up with what pops in (F2 logs a marker)");
@@ -733,7 +736,7 @@ void tdu2_pop_block(PPCContext& ctx, uint8_t* base) {
 // same object distance (metric / M^2 is reach x M).
 void tdu2_quality_object_reach(PPCContext& ctx, uint8_t* base) {
   (void)base;
-  const double scale = REXCVAR_GET(tdu2_quality_object_distance);
+  const double scale = REXCVAR_GET(tdu2_quality_object_list_distance);
   if (scale > 0.0 && scale != 1.0) ctx.f31.f64 = double(float(ctx.f31.f64 / (scale * scale)));
 }
 

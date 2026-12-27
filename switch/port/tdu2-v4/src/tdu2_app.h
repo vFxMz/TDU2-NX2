@@ -211,6 +211,17 @@ class Tdu2App : public rex::ReXApp {
       window->stats.frame_count = swaps;
       return window->stats;
     });
+    // Says which of the two profiles this start chose (set by the Switch's start-up).
+    if (const char* profile = std::getenv("TDU2_PROFILE"); profile && imgui_drawer()) {
+      new rex::ui::ProfileToastDialog(
+          imgui_drawer(),
+          std::strcmp(profile, "docked") ? "HANDHELD PROFILE LOADED" : "DOCKED PROFILE LOADED",
+          []() {
+            rex::ui::FrameStats stats;
+            stats.frame_count = rex::kernel::xboxkrnl::GetGuestSwapCount();
+            return stats;
+          });
+    }
     // The same rate in the log every 5 seconds, so runs compare over a whole
     // stretch of play rather than one screenshot.
     namespace census = rex::system::d3d_census;
