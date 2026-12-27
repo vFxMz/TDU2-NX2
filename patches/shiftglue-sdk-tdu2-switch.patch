@@ -12093,14 +12093,18 @@ index 08f9836..4a6f4ba 100644
 +extern "C" void tdu2_stutter_texture(unsigned long long) {}
 +#endif
 diff --git a/src/graphics/pipeline/texture/replacement.cpp b/src/graphics/pipeline/texture/replacement.cpp
-index 2e284ba..5950ae5 100644
+index 2e284ba..e9384fe 100644
 --- a/src/graphics/pipeline/texture/replacement.cpp
 +++ b/src/graphics/pipeline/texture/replacement.cpp
-@@ -23,11 +23,14 @@
+@@ -23,11 +23,18 @@
  #include <rex/hash.h>
  #include <rex/logging.h>
  
 +#include "tdu2_overlay.h"
++
++#if defined(__SWITCH__)
++#include <switch.h>
++#endif
 +
  REXCVAR_DEFINE_STRING(texture_dump_dir, "", "GPU",
                        "Write each DXT1, DXT3 and DXT5 texture the title loads as <hash>.dds "
@@ -12112,7 +12116,7 @@ index 2e284ba..5950ae5 100644
                        "earlier folders first; read when the first texture loads");
  REXCVAR_DEFINE_INT32(texture_replacement_reload, 0, "GPU",
                       "Change to rescan texture_replacement_dirs and reload every texture at "
-@@ -177,6 +180,7 @@ struct State {
+@@ -177,6 +184,7 @@ struct State {
    std::mutex mutex;
    bool scanned = false;
    std::unordered_map<uint64_t, std::filesystem::path> files;
@@ -12120,32 +12124,67 @@ index 2e284ba..5950ae5 100644
    std::unordered_map<uint64_t, std::shared_ptr<const Image>> loaded;
    std::unordered_set<uint64_t> dumped;
    std::unordered_set<uint64_t> logged;
-@@ -202,17 +206,20 @@ void ScanIfNeeded(State& state) {
-     if (end > start && std::filesystem::is_directory(dir, error)) {
-       for (const auto& entry : std::filesystem::directory_iterator(dir, error)) {
-         const auto stem = rex::path_to_utf8(entry.path().stem());
+@@ -189,30 +197,45 @@ State& GetState() {
+   return state;
+ }
+ 
++// Adds the replacements in one folder. A texture an earlier folder has stays that folder's.
++void ScanFolder(State& state, const std::filesystem::path& dir) {
++  std::error_code error;
++  if (!std::filesystem::is_directory(dir, error)) return;
++  for (const auto& entry : std::filesystem::directory_iterator(dir, error)) {
++    const auto stem = rex::path_to_utf8(entry.path().stem());
++    const auto extension = entry.path().extension();
++    if ((extension != ".dds" && extension != ".ovl") || stem.size() != 16) continue;
++    unsigned long long hash = 0;
++    if (std::sscanf(stem.c_str(), "%16llx", &hash) != 1) continue;
++    if (state.files.count(hash) || state.overlays.count(hash)) continue;
++    auto& found = extension == ".ovl" ? state.overlays : state.files;
++    found.emplace(uint64_t(hash), entry.path());
++  }
++}
++
+ // With the mutex held.
+ void ScanIfNeeded(State& state) {
+   if (state.scanned) return;
+   state.scanned = true;
++#if defined(__SWITCH__)
++  // The Switch button drawings are inside the .nro; a file in "prompts" on the card takes the
++  // place of the one with the same name. No setting is needed, and texture_replacement_dirs (an
++  // older build's args.txt) is not read.
++  static const bool romfs = R_SUCCEEDED(romfsInit());
++  ScanFolder(state, rex::to_path("/switch/TDU2-NX2/prompts"));
++  if (romfs) ScanFolder(state, rex::to_path("romfs:/prompts"));
++#else
+   const std::string dirs = REXCVAR_GET(texture_replacement_dirs);
+   size_t start = 0;
+   while (start <= dirs.size()) {
+     const size_t end = std::min(dirs.find(';', start), dirs.size());
+-    const std::filesystem::path dir = rex::to_path(dirs.substr(start, end - start));
+-    std::error_code error;
+-    if (end > start && std::filesystem::is_directory(dir, error)) {
+-      for (const auto& entry : std::filesystem::directory_iterator(dir, error)) {
+-        const auto stem = rex::path_to_utf8(entry.path().stem());
 -        if (entry.path().extension() != ".dds" || stem.size() != 16) continue;
-+        const auto extension = entry.path().extension();
-+        if ((extension != ".dds" && extension != ".ovl") || stem.size() != 16) continue;
-         unsigned long long hash = 0;
-         if (std::sscanf(stem.c_str(), "%16llx", &hash) == 1) {
+-        unsigned long long hash = 0;
+-        if (std::sscanf(stem.c_str(), "%16llx", &hash) == 1) {
 -          state.files.emplace(uint64_t(hash), entry.path());  // earlier folders win
-+          auto& found = extension == ".ovl" ? state.overlays : state.files;
-+          found.emplace(uint64_t(hash), entry.path());  // earlier folders win
-         }
-       }
-     }
+-        }
+-      }
+-    }
++    if (end > start) ScanFolder(state, rex::to_path(dirs.substr(start, end - start)));
      start = end + 1;
    }
 -  if (!state.files.empty()) {
 -    REXGPU_INFO("Texture replacements: {} files", state.files.size());
++#endif
 +  if (!state.files.empty() || !state.overlays.empty()) {
 +    REXGPU_INFO("Texture replacements: {} files, {} overlays", state.files.size(),
 +                state.overlays.size());
    }
  }
  
-@@ -238,6 +245,7 @@ void Reset() {
+@@ -238,6 +261,7 @@ void Reset() {
    std::lock_guard lock(state.mutex);
    state.scanned = false;
    state.files.clear();
@@ -12153,7 +12192,7 @@ index 2e284ba..5950ae5 100644
    state.loaded.clear();
    state.logged.clear();
  }
-@@ -269,7 +277,9 @@ LookupResult Find(const Source& source, const texture_util::TextureGuestLayout&
+@@ -269,7 +293,9 @@ LookupResult Find(const Source& source, const texture_util::TextureGuestLayout&
    {
      std::lock_guard lock(state.mutex);
      ScanIfNeeded(state);
@@ -12164,7 +12203,7 @@ index 2e284ba..5950ae5 100644
    }
    if (!IsEligible(source)) return LookupResult::kNotEligible;
    const Format* format = FindFormat(source.format);
-@@ -302,8 +312,27 @@ LookupResult Find(const Source& source, const texture_util::TextureGuestLayout&
+@@ -302,8 +328,27 @@ LookupResult Find(const Source& source, const texture_util::TextureGuestLayout&
    {
      std::lock_guard lock(state.mutex);
      const auto file = state.files.find(hash);

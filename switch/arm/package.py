@@ -1,5 +1,5 @@
 """The .nro the console starts, from the linked ELF, in a new builds folder."""
-import os, shutil, subprocess, sys
+import glob, os, shutil, subprocess, sys
 
 T = 'C:/devkitPro/tools/bin/'
 os.chdir('C:/TDU2-NX/switch/arm')
@@ -14,7 +14,16 @@ os.makedirs(out + '/sd/switch/TDU2-NX2')  # fails if it exists: never overwrite 
 subprocess.run([T + 'nacptool.exe', '--create', 'TDU2-NX2', 'vFxMz', version, 'tdu2.nacp'], check=True)
 nro = out + '/sd/switch/TDU2-NX2/TDU2-NX2.nro'
 elf = sys.argv[2] if len(sys.argv) > 2 else 'tdu2.elf'
+# The Switch button drawings travel inside the .nro (romfs:/prompts).
+drawings = glob.glob('prompts/*.ovl')
+if not drawings:
+    sys.exit('no button drawings in prompts')
+shutil.rmtree('romfs', ignore_errors=True)
+os.makedirs('romfs/prompts')
+for drawing in drawings:
+    shutil.copy(drawing, 'romfs/prompts')
 subprocess.run([T + 'elf2nro.exe', elf, nro, '--nacp=tdu2.nacp',
-                '--icon=icona.jpg'], check=True)
+                '--icon=icona.jpg', '--romfsdir=romfs'], check=True)
+print('button drawings inside', len(drawings))
 shutil.copy(elf, out + '/tdu2.elf')
 print('nro', os.path.getsize(nro))

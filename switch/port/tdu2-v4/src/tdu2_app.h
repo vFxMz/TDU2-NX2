@@ -9,7 +9,6 @@
 #if defined(__SWITCH__)
 #include "tdu2_labels.h"
 #include <rex/system/xmemory.h>
-REXCVAR_DECLARE(std::string, texture_replacement_dirs);
 #endif
 #include <algorithm>
 #include <chrono>
@@ -186,9 +185,15 @@ class Tdu2App : public rex::ReXApp {
 #endif
     InstallDlc();
 #if defined(__SWITCH__)
-    // The Switch button names go with the button drawings: both or neither.
-    if (!REXCVAR_GET(texture_replacement_dirs).empty() && runtime() && runtime()->memory()) {
-      tdu2_labels::Start(runtime()->memory()->TranslatePhysical<uint8_t*>(0));
+    // The button names on the controls screens; the button drawings are inside the .nro.
+    if (runtime() && runtime()->memory()) {
+      auto* memory = runtime()->memory();
+      const uint32_t gear_down = memory->SystemHeapAlloc(sizeof(tdu2_labels::kGearDown));
+      if (gear_down) {
+        std::memcpy(memory->TranslateVirtual<char*>(gear_down), tdu2_labels::kGearDown,
+                    sizeof(tdu2_labels::kGearDown));
+      }
+      tdu2_labels::Start(memory->TranslatePhysical<uint8_t*>(0), gear_down);
     }
 #endif
     struct FrameRateWindow {

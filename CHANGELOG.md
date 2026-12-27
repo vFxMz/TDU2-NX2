@@ -1,6 +1,14 @@
 # Changelog
 
-The version shown in the game counts the builds: Build 0.3.3 is the 33rd.
+The version shown in the game counts the builds: Build 0.3.5 is the 35th.
+
+## Build 0.3.5
+- Controls screens show the Switch labels as soon as they are first opened.
+
+## Build 0.3.4
+- The Switch button drawings are inside the `.nro`; the `tasti` folder and `texture_replacement_dirs` are no longer
+  used. A drawing with the same name in `/switch/TDU2-NX2/prompts/` replaces the built-in one.
+- Driving and avatar controls laid out for the Switch buttons: gear down and car reset on B, confirm on A.
 
 ## Build 0.3.3
 - Project logo at the top of the performance overlay.

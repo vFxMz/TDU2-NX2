@@ -4,6 +4,7 @@
 /switch/arm/obj*/
 /switch/arm/mod*/
 /switch/arm/pgo/
+/switch/arm/romfs/
 /switch/arm/tmp/
 /switch/builds/
 **/out/
